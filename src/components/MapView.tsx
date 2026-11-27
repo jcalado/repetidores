@@ -1,7 +1,7 @@
 "use client";
 
 import "leaflet/dist/leaflet.css";
-import { MapContainer, TileLayer, Marker, Popup, useMap, Circle } from 'react-leaflet';
+import { MapContainer, TileLayer, Marker, Popup, useMap, Circle, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
 // The context type, not lib/geolocation's narrower pair: the map shows the
 // approximate-position note, which only the context carries.
@@ -43,6 +43,20 @@ type Props = {
   locationError?: string | null
   /** Clears every active filter from the empty state. */
   onClearFilters?: () => void
+  /** Rings this repeater's position, e.g. while its table row is hovered. Drawn
+   *  outside the cluster group, so it shows even when the pin is clustered. */
+  highlightedCallsign?: string | null
+  /** localStorage key for the saved centre and zoom. A map embedded at a
+   *  different size (the panel beside the table) keeps its own view, so it does
+   *  not hand its framing to the full-size map page. */
+  stateKey?: string
+  /** Framing used when there is no saved view, instead of the fixed centre and
+   *  zoom (which suit the full-width map but leave a narrow panel mostly sea). */
+  initialBounds?: [[number, number], [number, number]]
+  /** False stops the map reframing itself when the result set changes (default
+   *  true). The side panel passes "a filter is active", so the initial data load
+   *  and refresh do not pull it out to the islands. */
+  fitToResults?: boolean
 }
 
 // Map state persistence keys
@@ -82,10 +96,10 @@ interface MapState {
   zoom: number
 }
 
-function getStoredMapState(): MapState | null {
+function getStoredMapState(key: string = MAP_STATE_KEY): MapState | null {
   if (typeof window === 'undefined') return null;
   try {
-    const stored = localStorage.getItem(MAP_STATE_KEY);
+    const stored = localStorage.getItem(key);
     if (stored) {
       return JSON.parse(stored) as MapState;
     }
@@ -95,10 +109,10 @@ function getStoredMapState(): MapState | null {
   return null;
 }
 
-function saveMapState(state: MapState) {
+function saveMapState(state: MapState, key: string = MAP_STATE_KEY) {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(MAP_STATE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {
     // Ignore storage errors
   }
@@ -222,20 +236,32 @@ function createClusterCustomIcon(cluster: { getChildCount: () => number }) {
 
 /** Persists centre and zoom, and centres on the user the first time a location
  *  arrives with no saved view to respect. */
-function MapStatePersistence({ userLocation }: { userLocation?: [number, number] | null }) {
+function MapStatePersistence({
+  userLocation,
+  stateKey,
+  initialBounds,
+}: {
+  userLocation?: [number, number] | null
+  stateKey?: string
+  initialBounds?: [[number, number], [number, number]]
+}) {
   const map = useMap();
   const hasPositionedRef = useRef(false);
   const hadSavedStateRef = useRef(false);
 
   useEffect(() => {
-    const savedState = getStoredMapState();
+    const savedState = getStoredMapState(stateKey);
     hadSavedStateRef.current = !!savedState;
 
     if (savedState) {
       map.setView(savedState.center, savedState.zoom);
       hasPositionedRef.current = true;
+    } else if (initialBounds) {
+      map.fitBounds(initialBounds, { animate: false });
     }
-  }, [map]);
+    // initialBounds is a first-paint default only; later changes are ignored.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [map, stateKey]);
 
   useEffect(() => {
     if (hasPositionedRef.current) return;
@@ -250,7 +276,7 @@ function MapStatePersistence({ userLocation }: { userLocation?: [number, number]
     const handleMoveEnd = () => {
       const center = map.getCenter();
       const zoom = map.getZoom();
-      saveMapState({ center: [center.lat, center.lng], zoom });
+      saveMapState({ center: [center.lat, center.lng], zoom }, stateKey);
     };
 
     map.on('moveend', handleMoveEnd);
@@ -260,7 +286,7 @@ function MapStatePersistence({ userLocation }: { userLocation?: [number, number]
       map.off('moveend', handleMoveEnd);
       map.off('zoomend', handleMoveEnd);
     };
-  }, [map]);
+  }, [map, stateKey]);
 
   return null;
 }
@@ -475,6 +501,10 @@ const MapView = ({
   isLocating = false,
   locationError,
   onClearFilters,
+  highlightedCallsign,
+  stateKey,
+  initialBounds,
+  fitToResults = true,
 }: Props) => {
   const t = useTranslations('map');
   const tStatus = useTranslations('table.statusCell');
@@ -493,6 +523,14 @@ const MapView = ({
     : null;
 
   const { voteStats, autoStatus } = useRepeaterStatusData();
+
+  const highlighted = useMemo(
+    () =>
+      highlightedCallsign
+        ? repeaters.find((r) => r.callsign === highlightedCallsign) ?? null
+        : null,
+    [repeaters, highlightedCallsign]
+  );
 
   const points = useMemo(
     () => repeaters.map((r) => [r.latitude, r.longitude] as [number, number]),
@@ -596,7 +634,7 @@ const MapView = ({
         <FitToResults
           signature={signature}
           points={points}
-          active={repeaters.length > 0}
+          active={fitToResults && repeaters.length > 0}
           onMapReady={handleMapReady}
         />
         <TileLayer
@@ -758,6 +796,25 @@ const MapView = ({
           })}
         </MarkerClusterGroup>
 
+        {highlighted && (
+          <CircleMarker
+            key={highlighted.callsign}
+            center={[highlighted.latitude, highlighted.longitude]}
+            radius={18}
+            interactive={false}
+            pathOptions={{
+              color: '#1d65a8',
+              weight: 3,
+              fillColor: '#1d65a8',
+              fillOpacity: 0.15,
+            }}
+          >
+            <LeafletTooltip permanent direction="top" offset={[0, -18]} className="font-mono">
+              {highlighted.callsign}
+            </LeafletTooltip>
+          </CircleMarker>
+        )}
+
         {userLocation && radiusKm && radiusKm > 0 && (
           <Circle
             center={userLocation}
@@ -790,7 +847,11 @@ const MapView = ({
           </Marker>
         )}
 
-        <MapStatePersistence userLocation={userLocation} />
+        <MapStatePersistence
+          userLocation={userLocation}
+          stateKey={stateKey}
+          initialBounds={initialBounds}
+        />
       </MapContainer>
 
       {/* Bottom-right control stack */}

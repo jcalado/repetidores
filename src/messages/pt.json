@@ -305,6 +305,7 @@
             "callsign": "Indicativo",
             "band": "Banda",
             "outputFrequency": "Freq. saída",
+            "offset": "Desvio",
             "inputFrequency": "Freq. entrada",
             "tone": "Tom",
             "modulation": "Modos",
@@ -341,6 +342,9 @@
         "statusGroupObserved": "Observado",
         "statusGroupDeclared": "Declarado pelo responsável",
         "sortLabel": "Ordenar",
+        "mapLabel": "Mapa",
+        "mapShow": "Mostrar mapa ao lado da tabela",
+        "mapHide": "Ocultar o mapa",
         "sortFrequency": "Por frequência",
         "sortDistance": "Por distância",
         "sortNorthSouth": "Norte → Sul",
@@ -396,7 +400,9 @@
             "more": "+{count}",
             "moreLabel": "Mais {count, plural, =1 {1 par} other {# pares}} de frequências",
             "allLabel": "Todos os pares de frequências",
-            "pair": "{output} / {input} MHz"
+            "pair": "{output} / {input} MHz",
+            "simplex": "Simplex",
+            "input": "Entrada {input} MHz"
         },
         "empty": {
             "title": "Nenhum repetidor corresponde aos filtros",

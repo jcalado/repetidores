@@ -134,6 +134,15 @@ export interface DataTableProps<TData, TValue> {
    *  Only the table-specific actions (export, Colunas, per-column row) remain, in a
    *  compact strip. SimplexBrowser leaves this off and keeps the built-in toolbar. */
   hideToolbar?: boolean
+  /** With hideToolbar: rendered at the start of the compact action strip, so the
+   *  caller's result count and filter chips share a line with export and Colunas. */
+  toolbarLeading?: React.ReactNode
+  /** Pointer enters a row (its data) or leaves the table body (null). Desktop
+   *  table only: the card list has no hover. */
+  onRowHover?: (row: TData | null) => void
+  /** Column ids hidden regardless of the Colunas menu, and left out of it, e.g.
+   *  while a map beside the table makes them redundant. */
+  forceHiddenColumns?: string[]
   /** Canonical options for the per-column "Modos" filter, in display order. The
    *  caller owns this vocabulary because it cannot be read off the rows: EchoLink
    *  and AllStar live outside `modes` (echolink.enabled, allstarNode), so a
@@ -257,6 +266,9 @@ export function DataTable<TData, TValue>({
   advancedFiltersOpen,
   onAdvancedFiltersOpenChange,
   hideToolbar = false,
+  toolbarLeading,
+  onRowHover,
+  forceHiddenColumns,
   modeFilterOptions,
   totalCount,
   extraFilterChips,
@@ -329,11 +341,25 @@ export function DataTable<TData, TValue>({
     React.useState<VisibilityState>({
       latitude: false,
       longitude: false,
+      // Shown as the shift ("offset" column) by default; restorable from Colunas.
+      inputFrequency: false,
       // The admin-set status now lives inside the merged "status" cell; the column
       // stays registered (its filter is reachable from the map view and shared
       // URLs) and restorable from the Colunas dropdown.
       opStatus: false,
     })
+
+  const forceHiddenKey = forceHiddenColumns?.join(",") ?? ""
+  const columnVisibility = React.useMemo<VisibilityState>(
+    () =>
+      forceHiddenKey
+        ? {
+            ...internalColumnVisibility,
+            ...Object.fromEntries(forceHiddenKey.split(",").map((id) => [id, false])),
+          }
+        : internalColumnVisibility,
+    [internalColumnVisibility, forceHiddenKey]
+  )
 
   /* ---------------------------------------------------------- pagination */
 
@@ -396,7 +422,7 @@ export function DataTable<TData, TValue>({
       sorting,
       columnFilters,
       globalFilter,
-      columnVisibility: internalColumnVisibility,
+      columnVisibility: columnVisibility,
       pagination,
     },
   })
@@ -1109,6 +1135,7 @@ export function DataTable<TData, TValue>({
             <DropdownMenuSeparator />
             {table.getAllLeafColumns().map((column) => {
               if (!column.getCanHide()) return null
+              if (forceHiddenColumns?.includes(column.id)) return null
               const label = columnName(column)
               return (
                 <DropdownMenuCheckboxItem
@@ -1147,8 +1174,9 @@ export function DataTable<TData, TValue>({
       {hideToolbar ? (
         // The shared RepeaterFilterBar is rendered by the caller above this table,
         // so only the controls that need the table instance stay here.
-        <div className="mb-2 flex items-center justify-end gap-2">
-          {tableOnlyActions}
+        <div className="mb-2 flex items-start gap-2">
+          <div className="min-w-0 flex-1 self-center">{toolbarLeading}</div>
+          <div className="flex shrink-0 items-center gap-2">{tableOnlyActions}</div>
         </div>
       ) : (
         /* Toolbar: the mode strip, one row of controls, then counts + active filters */
@@ -1373,7 +1401,7 @@ export function DataTable<TData, TValue>({
               </React.Fragment>
             ))}
           </TableHeader>
-          <TableBody>
+          <TableBody onMouseLeave={onRowHover ? () => onRowHover(null) : undefined}>
             {isLoading ? (
               // Skeleton rows while loading
               Array.from({ length: 10 }).map((_, idx) => (
@@ -1408,6 +1436,7 @@ export function DataTable<TData, TValue>({
                   tabIndex={onRowClick ? 0 : undefined}
                   aria-label={onRowClick ? getRowLabel?.(row.original) : undefined}
                   onClick={onRowClick ? (event) => handleRowActivate(row, event) : undefined}
+                  onMouseEnter={onRowHover ? () => onRowHover(row.original) : undefined}
                   onKeyDown={
                     onRowClick
                       ? (event) => {

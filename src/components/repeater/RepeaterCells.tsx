@@ -492,6 +492,48 @@ function fmtMHz(n: number): string {
   return Number.isFinite(n) ? n.toFixed(3) : "";
 }
 
+/** Input minus output, in MHz, rounded to the kHz so float noise cannot turn a
+ *  simplex pair into "+0.000000001". */
+export function getOffsetMHz(pair: FrequencyPair): number {
+  return Math.round((pair.inputFrequency - pair.outputFrequency) * 1000) / 1000;
+}
+
+/** "−0.6", "+7.6", "−1.6". Typographic minus; trailing zeros dropped. */
+export function fmtOffset(mhz: number): string {
+  const abs = Math.abs(mhz).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  return `${mhz < 0 ? "−" : "+"}${abs}`;
+}
+
+/**
+ * The shift, which is how operators set a radio up ("145.600, −0.6, 88.5"), in
+ * place of the input frequency. The input itself stays one hover away, and in the
+ * DOM for keyboard and screen reader users.
+ */
+export function OffsetCell({ repeater }: { repeater: Repeater }): React.ReactElement | null {
+  const t = useTranslations("table.frequencies");
+  const primary = getPrimaryPair(repeater);
+  if (!primary) return null;
+  const offset = getOffsetMHz(primary);
+  const inputLabel = t("input", { input: fmtMHz(primary.inputFrequency) });
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <span className="cursor-default">
+          {offset === 0 ? (
+            <span className="text-xs text-muted-foreground">{t("simplex")}</span>
+          ) : (
+            <span className="font-mono tabular-nums">{fmtOffset(offset)}</span>
+          )}
+          <span className="sr-only">{`, ${inputLabel}`}</span>
+        </span>
+      </TooltipTrigger>
+      <TooltipContent>
+        <span className="font-mono tabular-nums">{inputLabel}</span>
+      </TooltipContent>
+    </Tooltip>
+  );
+}
+
 export interface FrequencyPairCellProps {
   repeater: Repeater;
   /** "output" and "input" render one number; "pair" renders "out / in". */
@@ -572,7 +614,13 @@ export function ToneCell({
   tone?: number | null;
   className?: string;
 }): React.ReactElement {
-  if (!tone) return <span className={className} />;
+  // An em dash rather than a blank cell: most rows have no tone, and an empty
+  // column reads as missing data instead of "none needed".
+  if (!tone) {
+    return (
+      <span className={cn("text-muted-foreground", className)}>—</span>
+    );
+  }
   return <span className={cn("font-mono tabular-nums", className)}>{tone.toFixed(1)}</span>;
 }
 

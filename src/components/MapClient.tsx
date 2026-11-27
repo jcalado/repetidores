@@ -17,6 +17,10 @@ type Props = {
   isLocating?: boolean
   locationError?: string | null
   onClearFilters?: () => void
+  highlightedCallsign?: string | null
+  stateKey?: string
+  initialBounds?: [[number, number], [number, number]]
+  fitToResults?: boolean
 };
 
 const MapClient = ({
@@ -28,6 +32,10 @@ const MapClient = ({
   isLocating,
   locationError,
   onClearFilters,
+  highlightedCallsign,
+  stateKey,
+  initialBounds,
+  fitToResults,
 }: Props) => {
   return (
     <MapView
@@ -39,6 +47,10 @@ const MapClient = ({
       isLocating={isLocating}
       locationError={locationError}
       onClearFilters={onClearFilters}
+      highlightedCallsign={highlightedCallsign}
+      stateKey={stateKey}
+      initialBounds={initialBounds}
+      fitToResults={fitToResults}
     />
   );
 };

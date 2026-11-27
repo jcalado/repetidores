@@ -10,6 +10,7 @@ import LocationTip from "@/components/LocationTip";
 import MapClient from "@/components/MapClient";
 import RepeaterCardList from "@/components/repeater/RepeaterCardList";
 import RepeaterFilterBar, {
+  RepeaterFilterSummary,
   type RepeaterFilterChip,
 } from "@/components/repeater/RepeaterFilterBar";
 import {
@@ -50,6 +51,7 @@ import {
   Heart,
   Hexagon,
   LayoutGrid,
+  Map as MapIcon,
   Link2,
   MapPin,
   MapPinOff,
@@ -73,6 +75,54 @@ import {
 type Props = {
   view: "table" | "map";
 };
+
+/* ------------------------------------------------- side-by-side map (xl) */
+
+const SIDE_MAP_QUERY = "(min-width: 1280px)";
+const SIDE_MAP_KEY = "repetidores_side_map";
+const SIDE_MAP_HIDDEN_COLUMNS = ["band", "qthLocator"];
+/** Mainland Portugal: the panel is too narrow to frame the islands usefully too. */
+const MAINLAND_BOUNDS: [[number, number], [number, number]] = [
+  [36.95, -9.55],
+  [42.15, -6.19],
+];
+const sideMapListeners = new Set<() => void>();
+
+function subscribeWide(onChange: () => void) {
+  const mq = window.matchMedia(SIDE_MAP_QUERY);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function subscribeSideMapPref(onChange: () => void) {
+  sideMapListeners.add(onChange);
+  window.addEventListener("storage", onChange);
+  return () => {
+    sideMapListeners.delete(onChange);
+    window.removeEventListener("storage", onChange);
+  };
+}
+
+/** Wide viewport AND the user has not hidden the panel. Server snapshot is false,
+ *  so the prerendered page never carries a map, and Leaflet only loads on wide
+ *  screens. */
+function useSideMap(): [boolean, boolean, (open: boolean) => void] {
+  const isWide = React.useSyncExternalStore(
+    subscribeWide,
+    () => window.matchMedia(SIDE_MAP_QUERY).matches,
+    () => false,
+  );
+  const open = React.useSyncExternalStore(
+    subscribeSideMapPref,
+    () => localStorage.getItem(SIDE_MAP_KEY) !== "closed",
+    () => true,
+  );
+  const setOpen = React.useCallback((next: boolean) => {
+    localStorage.setItem(SIDE_MAP_KEY, next ? "open" : "closed");
+    sideMapListeners.forEach((fn) => fn());
+  }, []);
+  return [isWide, open, setOpen];
+}
 
 /**
  * Selected-chip styling for the mode strip.
@@ -232,6 +282,11 @@ export default function RepeaterView({ view }: Props) {
   // Vote stats + auto-check results, fetched once per mount behind their own TTL
   // caches. `epoch` bumps when they land, so the filtered row model recomputes.
   const { voteStats, autoStatus, loaded: statusLoaded } = useRepeaterStatusData();
+
+  // Table + map side by side on wide screens. The hovered row is ringed on the map.
+  const [isWide, sideMapOpen, setSideMapOpen] = useSideMap();
+  const showSideMap = view === "table" && isWide && sideMapOpen;
+  const [hoveredCallsign, setHoveredCallsign] = React.useState<string | null>(null);
 
   // Toggling a heart changes what the favourites filter matches (localStorage),
   // which TanStack cannot observe on its own.
@@ -628,6 +683,18 @@ export default function RepeaterView({ view }: Props) {
         <Heart className={`h-4 w-4 ${favouritesOnly ? "fill-current" : ""}`} aria-hidden />
       </Button>
       <RepeaterSubmitDialog repeaters={repeaters} />
+      {view === "table" && isWide && (
+        <Button
+          variant={sideMapOpen ? "default" : "outline"}
+          size="sm"
+          onClick={() => setSideMapOpen(!sideMapOpen)}
+          aria-pressed={sideMapOpen}
+          title={sideMapOpen ? t("table.toolbar.mapHide") : t("table.toolbar.mapShow")}
+        >
+          <MapIcon className="h-4 w-4" aria-hidden />
+          {t("table.toolbar.mapLabel")}
+        </Button>
+      )}
     </>
   );
 
@@ -751,9 +818,18 @@ export default function RepeaterView({ view }: Props) {
               chips={filterChips}
               onClearFilters={resetFilters}
               resultCountLabel={resultCountLabel}
+              // The table puts the count and chips on its own action line.
+              showSummary={view !== "table"}
             />
 
             {view === "table" && (
+            <div
+              className={
+                showSideMap
+                  ? "grid grid-cols-[minmax(0,1fr)_minmax(17rem,26%)] items-start gap-4"
+                  : undefined
+              }
+            >
               <DataTable
                 columns={columns}
                 // Already filtered by applyRepeaterFilters. The table re-applies its
@@ -777,6 +853,19 @@ export default function RepeaterView({ view }: Props) {
                   userLocation ? [{ id: "distance", desc: false }] : undefined
                 }
                 onRowClick={(row) => openRepeater(row)}
+                toolbarLeading={
+                  <RepeaterFilterSummary
+                    chips={filterChips}
+                    onClearFilters={resetFilters}
+                    resultCountLabel={resultCountLabel}
+                  />
+                }
+                // The map beside the table shows where each repeater is, and the
+                // frequency already says the band: both columns give way for width.
+                forceHiddenColumns={showSideMap ? SIDE_MAP_HIDDEN_COLUMNS : undefined}
+                onRowHover={
+                  showSideMap ? (row) => setHoveredCallsign(row?.callsign ?? null) : undefined
+                }
                 getRowId={(row) => row.callsign}
                 getRowLabel={(row) => t("table.row.open", { callsign: row.callsign })}
                 renderCardList={(rows) => (
@@ -793,6 +882,29 @@ export default function RepeaterView({ view }: Props) {
                 onClearFilters={resetFilters}
                 isLoading={false}
               />
+
+              {showSideMap && (
+                // Same filtered array as the table, so every filter applies to both;
+                // the map shows all matches, not only the current page. Its height
+                // spans the action line plus the table's own max height.
+                <div className="sticky top-24 h-[calc(min(70vh,44rem)+2.75rem)]">
+                  <MapClient
+                    repeaters={filtered}
+                    onRepeaterClick={openRepeater}
+                    userLocation={userLocation}
+                    radiusKm={distanceRadius}
+                    onLocate={requestLocation}
+                    isLocating={isLocating}
+                    locationError={locationError}
+                    onClearFilters={resetFilters}
+                    highlightedCallsign={hoveredCallsign}
+                    stateKey="repetidores_side_map_state"
+                    initialBounds={MAINLAND_BOUNDS}
+                    fitToResults={filterChips.length > 0}
+                  />
+                </div>
+              )}
+            </div>
             )}
 
             {view === "map" && (

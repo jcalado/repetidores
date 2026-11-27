@@ -7,6 +7,8 @@ import {
   FavoriteButton,
   FrequencyPairCell,
   ModeBadges,
+  OffsetCell,
+  getOffsetMHz,
   OwnerCell,
   StatusCell,
   ToneCell,
@@ -213,6 +215,19 @@ export function useColumns(options: UseColumnsOptions = {}): ColumnDef<Repeater>
       // Matches ANY pair, not just the primary one.
       filterFn: (row, _id, value) =>
         matchesOutputFrequency(row.original as Repeater, String(value ?? "")),
+    },
+    // The shift replaces the input frequency in the default layout: it is what an
+    // operator programs. The input column stays registered (its filter, the
+    // Colunas toggle) but starts hidden; see DataTable's default visibility.
+    {
+      id: "offset",
+      header: t("offset"),
+      accessorFn: (row) => {
+        const primary = getPrimaryFrequency(row)
+        return primary ? getOffsetMHz(primary) : 0
+      },
+      cell: ({ row }) => <OffsetCell repeater={row.original as Repeater} />,
+      enableColumnFilter: false,
     },
     {
       id: "inputFrequency",
