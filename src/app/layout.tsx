@@ -3,7 +3,7 @@ import UmamiAnalytics from "@/components/UmamiAnalytics";
 import Header from "@/components/Header";
 import { CommandPaletteProvider } from "@/components/CommandPalette";
 import OfflineIndicator from "@/components/OfflineIndicator";
-import PWAInstall from "@/components/PWAInstall";
+import ServiceWorkerRegistration from "@/components/ServiceWorkerRegistration";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/seo";
 import { UserLocationProvider } from "@/contexts/UserLocationContext";
 import type { Metadata } from "next";
@@ -123,7 +123,7 @@ export default async function RootLayout({
                 <main>{children}</main>
                 <Footer />
                 <OfflineIndicator />
-                <PWAInstall />
+                <ServiceWorkerRegistration />
               </div>
             </CommandPaletteProvider>
           </UserLocationProvider>

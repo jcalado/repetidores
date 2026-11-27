@@ -33,18 +33,20 @@ export default function LocationTip() {
 
   return (
     <div className="mb-4 relative overflow-hidden rounded-xl border border-azulejo-200 bg-azulejo-50 dark:border-azulejo-800/50 dark:bg-azulejo-950/40">
-      <div className="p-4 pr-14">
+      {/* Below sm the card collapses to a title line plus the two actions: the icon
+          tile and description cost ~120px of a phone's first screen. */}
+      <div className="p-3 sm:p-4 sm:pr-14">
         <div className="flex gap-3">
-          <div className="flex-shrink-0">
+          <div className="hidden flex-shrink-0 sm:block">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-azulejo-100 dark:bg-azulejo-900/50">
               <MapPin className="h-5 w-5 text-azulejo-600 dark:text-azulejo-400" />
             </div>
           </div>
           <div className="flex-1 min-w-0">
-            <h4 className="text-sm font-semibold text-azulejo-900 dark:text-azulejo-200">
+            <h4 className="pr-10 text-sm font-semibold leading-6 text-azulejo-900 dark:text-azulejo-200 sm:pr-0 sm:leading-normal">
               {t('title')}
             </h4>
-            <p className="mt-1 text-sm text-azulejo-700/80 dark:text-azulejo-300/80 leading-relaxed">
+            <p className="mt-1 hidden text-sm text-azulejo-700/80 sm:block dark:text-azulejo-300/80 leading-relaxed">
               {t('description')}
             </p>
             {error ? (
@@ -56,13 +58,13 @@ export default function LocationTip() {
                 {t('errorGeneric')}
               </p>
             ) : null}
-            <div className="mt-3 flex flex-wrap items-center gap-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2 sm:mt-3">
               <Button
                 variant="default"
                 size="sm"
                 onClick={() => requestLocation()}
                 disabled={isLocating}
-                className="min-h-11 px-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
+                className="min-h-11 px-2.5 sm:px-4 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
               >
                 {isLocating ? (
                   <>
@@ -72,11 +74,12 @@ export default function LocationTip() {
                 ) : (
                   <>
                     <MapPin className="h-4 w-4" />
-                    {t('action')}
+                    <span className="sm:hidden">{t('actionShort')}</span>
+                    <span className="hidden sm:inline">{t('action')}</span>
                   </>
                 )}
               </Button>
-              <div className="[&>button]:min-h-11 [&>button]:px-4 [&>button]:motion-reduce:transition-none">
+              <div className="[&>button]:min-h-11 [&>button]:px-2.5 sm:[&>button]:px-4 [&>button]:motion-reduce:transition-none">
                 <LocationPickerDialog onLocationSelect={setLocation} />
               </div>
             </div>
@@ -86,7 +89,7 @@ export default function LocationTip() {
       <button
         type="button"
         onClick={handleDismiss}
-        className="absolute top-2 right-2 flex size-11 items-center justify-center rounded-md text-azulejo-400 hover:text-azulejo-600 hover:bg-azulejo-100 dark:text-azulejo-500 dark:hover:text-azulejo-300 dark:hover:bg-azulejo-900/50 transition-colors duration-150 ease-out motion-reduce:transition-none outline-none focus-visible:ring-[3px] focus-visible:ring-azulejo-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        className="absolute top-1 right-1 sm:top-2 sm:right-2 flex size-11 items-center justify-center rounded-md text-azulejo-400 hover:text-azulejo-600 hover:bg-azulejo-100 dark:text-azulejo-500 dark:hover:text-azulejo-300 dark:hover:bg-azulejo-900/50 transition-colors duration-150 ease-out motion-reduce:transition-none outline-none focus-visible:ring-[3px] focus-visible:ring-azulejo-500/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         title={t('dismiss')}
         aria-label={t('dismiss')}
       >

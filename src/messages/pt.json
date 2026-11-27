@@ -277,6 +277,7 @@
         "title": "Encontre repetidores perto de si",
         "description": "Defina a sua posição para filtrar por distância e ordenar pelos repetidores mais próximos.",
         "action": "Usar a minha localização",
+        "actionShort": "Usar GPS",
         "errorGeneric": "Não foi possível obter a localização.",
         "dismiss": "Dispensar"
     },
