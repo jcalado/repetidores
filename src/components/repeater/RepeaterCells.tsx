@@ -628,9 +628,12 @@ export function ToneCell({
 export function ModeBadges({
   repeater,
   className,
+  showLinks = true,
 }: {
   repeater: Repeater;
   className?: string;
+  /** False renders modulations only (the mobile row shows links as a count). */
+  showLinks?: boolean;
 }): React.ReactElement | null {
   // Two axes, two visual weights. A modulation is what the repeater IS, so it
   // keeps the saturated mode hue; a linking system is a property of it (any FM
@@ -640,7 +643,7 @@ export function ModeBadges({
   for (const mode of repeater?.modes ?? []) {
     modes.push({ key: mode, label: mode === "DSTAR" ? "D-STAR" : mode });
   }
-  const links = linksOf(repeater);
+  const links = showLinks ? linksOf(repeater) : [];
   if (modes.length === 0 && links.length === 0) return null;
 
   return (

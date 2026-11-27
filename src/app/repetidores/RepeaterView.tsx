@@ -27,6 +27,7 @@ import {
   Drawer,
   DrawerContent,
   DrawerFooter,
+  DrawerHeader,
   DrawerOverlay,
   DrawerTitle,
 } from "@/components/ui/drawer";
@@ -58,6 +59,7 @@ import {
   Radio,
   Shield,
   Signal,
+  SlidersHorizontal,
   Star,
   type LucideIcon,
 } from "lucide-react";
@@ -421,7 +423,9 @@ export default function RepeaterView({ view }: Props) {
     </Button>
   );
 
-  const tableToolbar = (
+  // `emptyLabel` is what the trigger says with nothing picked: the field's name in
+  // the unlabelled desktop row, "Todas" under the sheet's own field label.
+  const renderBandSelect = (emptyLabel: string) => (
     <>
       <Select
         value={band ?? "all"}
@@ -432,7 +436,7 @@ export default function RepeaterView({ view }: Props) {
               a Value from its registered items, which only mount once the content
               has opened, so the trigger renders blank on first paint and through
               SSR. Band codes are ITU (2m, 70cm) and stay as they are. */}
-          <span className="truncate">{band ?? t("filters.all")}</span>
+          <span className="truncate">{band ?? emptyLabel}</span>
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">{t("filters.all")}</SelectItem>
@@ -440,7 +444,11 @@ export default function RepeaterView({ view }: Props) {
           <SelectItem value="70cm">{t("filters.70cm")}</SelectItem>
         </SelectContent>
       </Select>
+    </>
+  );
 
+  const renderStatusSelect = (emptyLabel: string) => (
+    <>
       {/* ONE state control. The merged status already CONTAINS the declared one:
           resolveMergedStatus falls through to repeater.status when there is no
           auto-check, and FILTER_VALUE_BY_KEY buckets admin active/maintenance/
@@ -479,7 +487,7 @@ export default function RepeaterView({ view }: Props) {
               ? t(`table.statusCell.${STATUS_LABEL_KEY[status]}` as Parameters<typeof t>[0])
               : opStatus
                 ? t(`table.opStatus.${opStatus}` as Parameters<typeof t>[0])
-                : t("table.toolbar.statusLabel")}
+                : emptyLabel}
           </span>
         </SelectTrigger>
         <SelectContent>
@@ -506,7 +514,11 @@ export default function RepeaterView({ view }: Props) {
           </SelectGroup>
         </SelectContent>
       </Select>
+    </>
+  );
 
+  const sortSelect = (
+    <>
       {/* Geographic order. Latitude is a real (hidden) column, so this writes the
           same sort state a header click would, and survives in the URL
           (?sort=latitude&dir=desc). It also gives the card list below md a way to
@@ -551,9 +563,11 @@ export default function RepeaterView({ view }: Props) {
           </SelectContent>
         </Select>
       )}
+    </>
+  );
 
-      {locationControl}
-
+  const distanceControl = (
+    <>
       {/* Distance radius: harvested from the deleted RepeaterBrowser, reachable
           from the table now that a location control lives in the toolbar. */}
       {userLocation && (
@@ -571,6 +585,18 @@ export default function RepeaterView({ view }: Props) {
           />
         </div>
       )}
+    </>
+  );
+
+  // Desktop: one inline row inside the filter bar. Phones get the same controls,
+  // stacked and full width, in the Filtros sheet (see mobileFilterSheet).
+  const tableToolbar = (
+    <>
+      {renderBandSelect(t("filters.band"))}
+      {renderStatusSelect(t("table.toolbar.statusLabel"))}
+      {sortSelect}
+      {locationControl}
+      {distanceControl}
     </>
   );
 
@@ -670,11 +696,54 @@ export default function RepeaterView({ view }: Props) {
     ? t("favorites.showAll")
     : t("favorites.showOnly");
 
+  /* ------------------------------------------------ phone filter sheet */
+
+  const [filtersOpen, setFiltersOpen] = React.useState(false);
+  // What the sheet holds: everything but the search box and the mode strip,
+  // which stay on the page.
+  const sheetFilterCount = filterChips.filter(
+    (chip) => chip.id !== "search" && !chip.id.startsWith("modes:"),
+  ).length;
+
+  const mobileFiltersButton = (
+    <Button
+      variant={sheetFilterCount > 0 ? "default" : "outline"}
+      className="h-11 gap-2 px-3 md:hidden"
+      onClick={() => setFiltersOpen(true)}
+      aria-haspopup="dialog"
+      aria-label={
+        sheetFilterCount > 0
+          ? t("table.toolbar.filtersActive", { count: sheetFilterCount })
+          : t("table.toolbar.filters")
+      }
+    >
+      <SlidersHorizontal className="h-4 w-4" aria-hidden />
+      {t("table.toolbar.filters")}
+      {sheetFilterCount > 0 && (
+        <span
+          aria-hidden
+          className="min-w-5 rounded-full bg-background/90 px-1.5 text-xs font-semibold leading-5 text-azulejo-800 tabular-nums"
+        >
+          {sheetFilterCount}
+        </span>
+      )}
+    </Button>
+  );
+
+  const sheetField = (label: string, control: React.ReactNode) => (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-xs font-medium text-muted-foreground">{label}</span>
+      {control}
+    </div>
+  );
+
   const tableLeftActions = (
     <>
+      {mobileFiltersButton}
       <Button
         variant={favouritesOnly ? "default" : "outline"}
         size="icon-sm"
+        className="hidden md:inline-flex"
         onClick={() => setFavouritesOnly(!favouritesOnly)}
         aria-label={favouritesLabel}
         title={favouritesLabel}
@@ -682,7 +751,9 @@ export default function RepeaterView({ view }: Props) {
       >
         <Heart className={`h-4 w-4 ${favouritesOnly ? "fill-current" : ""}`} aria-hidden />
       </Button>
-      <RepeaterSubmitDialog repeaters={repeaters} />
+      {/* Phones: below the list instead, as a labelled button, so the search box
+          keeps the width its placeholder needs. */}
+      <RepeaterSubmitDialog repeaters={repeaters} className="hidden md:inline-flex" />
       {view === "table" && isWide && (
         <Button
           variant={sideMapOpen ? "default" : "outline"}
@@ -725,7 +796,7 @@ export default function RepeaterView({ view }: Props) {
             type="button"
             aria-pressed={isActive}
             onClick={() => (value === null ? clearModes() : toggleMode(value))}
-            className={`inline-flex shrink-0 items-center gap-2 rounded-full border pl-3 pr-4 min-h-10 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none ${
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full border pl-3 pr-4 min-h-11 md:min-h-10 text-sm font-medium transition-colors duration-150 ease-out motion-reduce:transition-none ${
               isActive
                 ? activeClass
                 : `bg-card border-border text-foreground ${hoverClass}`
@@ -793,11 +864,97 @@ export default function RepeaterView({ view }: Props) {
       </div>
     );
 
+  const mobileFilterSheet = (
+    <Drawer open={filtersOpen} onOpenChange={setFiltersOpen} direction="bottom">
+      <DrawerContent className="md:hidden" aria-describedby={undefined}>
+        <DrawerHeader className="px-4 pb-1 pt-3 text-left">
+          <DrawerTitle className="text-base">{t("table.toolbar.filters")}</DrawerTitle>
+        </DrawerHeader>
+        {/* Same controls as the desktop row, restyled: full width, 44px tall. */}
+        <div className="flex flex-col gap-5 overflow-y-auto px-4 pb-4 pt-2 [&_[data-slot=select-trigger]]:h-11! [&_[data-slot=select-trigger]]:w-full!">
+          <div className="[&_button]:min-h-10">{linkChipStrip}</div>
+
+          <div className="grid grid-cols-2 gap-3">
+            {sheetField(t("filters.band"), renderBandSelect(t("filters.all")))}
+            {view === "table"
+              ? sheetField(t("table.toolbar.sortLabel"), sortSelect)
+              : <div />}
+          </div>
+
+          {sheetField(t("table.toolbar.statusLabel"), renderStatusSelect(t("filters.all")))}
+
+          {sheetField(
+            t("table.toolbar.locationLabel"),
+            <div className="flex flex-col gap-3">
+              {userLocation ? (
+                <Button variant="outline" className="h-11 justify-start" onClick={clearLocation}>
+                  <MapPinOff className="h-4 w-4" aria-hidden />
+                  {t("location.clearLocation")}
+                </Button>
+              ) : (
+                <Button
+                  variant="outline"
+                  className="h-11 justify-start"
+                  onClick={() => requestLocation()}
+                  disabled={isLocating}
+                >
+                  <MapPin className="h-4 w-4" aria-hidden />
+                  {isLocating ? t("location.locating") : t("location.locateMe")}
+                </Button>
+              )}
+              {userLocation && (
+                <div className="flex items-center gap-3">
+                  <span className="whitespace-nowrap text-sm text-muted-foreground">
+                    {t("filters.distance")}:{" "}
+                    <span className="font-mono tabular-nums text-foreground">{distanceValueText}</span>
+                  </span>
+                  <DistanceSlider
+                    className="flex-1"
+                    label={t("filters.distance")}
+                    valueText={distanceValueText}
+                    value={distanceRadius ?? 0}
+                    onValueChange={(val) => setDistanceRadius(val === 0 ? null : val)}
+                  />
+                </div>
+              )}
+            </div>,
+          )}
+
+          <Button
+            variant={favouritesOnly ? "default" : "outline"}
+            className="h-11 justify-start"
+            onClick={() => setFavouritesOnly(!favouritesOnly)}
+            aria-pressed={favouritesOnly}
+          >
+            <Heart className={`h-4 w-4 ${favouritesOnly ? "fill-current" : ""}`} aria-hidden />
+            {t("table.toolbar.favouritesOnly")}
+          </Button>
+        </div>
+        <DrawerFooter className="flex-row gap-2 border-t px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <Button
+            variant="ghost"
+            className="h-11 flex-1"
+            onClick={resetFilters}
+            disabled={filterChips.length === 0}
+          >
+            {t("table.toolbar.filtersClear")}
+          </Button>
+          <Button className="h-11 flex-[2]" onClick={() => setFiltersOpen(false)}>
+            {t("table.toolbar.filtersApply", { count: filtered.length })}
+          </Button>
+        </DrawerFooter>
+      </DrawerContent>
+    </Drawer>
+  );
+
   return (
     <>
       <LocationTip />
-      <Card className="w-full max-w-7xl">
-        <CardContent>
+      {mobileFilterSheet}
+      {/* Below md the Card's chrome goes: the row list is the surface there, and a
+          card inside a card would cost 2 x 16px of an already narrow screen. */}
+      <Card className="w-full max-w-7xl max-md:gap-0 max-md:border-0 max-md:bg-transparent max-md:py-0 max-md:shadow-none">
+        <CardContent className="max-md:px-0">
           <RepeaterStatusProvider
             voteStats={voteStats}
             autoStatus={autoStatus}
@@ -810,10 +967,11 @@ export default function RepeaterView({ view }: Props) {
               modeStrip={
                 <div className="flex flex-col gap-2">
                   {modeChipStrip}
-                  {linkChipStrip}
+                  {/* Phones: in the Filtros sheet. */}
+                  <div className="hidden md:block">{linkChipStrip}</div>
                 </div>
               }
-              domainControls={tableToolbar}
+              domainControls={<div className="hidden md:contents">{tableToolbar}</div>}
               leadingActions={tableLeftActions}
               chips={filterChips}
               onClearFilters={resetFilters}
@@ -929,6 +1087,12 @@ export default function RepeaterView({ view }: Props) {
           </RepeaterStatusProvider>
         </CardContent>
       </Card>
+
+      {/* Phones: the submit/correct action, after the list it is about. */}
+      <div className="mt-6 flex flex-col items-center gap-2 text-center md:hidden">
+        <p className="text-sm text-muted-foreground">{t("table.submitPrompt")}</p>
+        <RepeaterSubmitDialog repeaters={repeaters} trigger="button" className="h-11 w-full" />
+      </div>
 
       {fetchError && (
         <div className="text-xs text-amber-600 dark:text-amber-400 mt-2 text-center">

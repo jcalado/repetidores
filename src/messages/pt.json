@@ -291,6 +291,12 @@
     "table": {
         "visibleColumns": "Colunas",
         "rowsPerPage": "Resultados por página:",
+        "submitPrompt": "Falta um repetidor ou encontrou um erro?",
+        "pager": {
+            "label": "Páginas",
+            "previous": "Anterior",
+            "next": "Seguinte"
+        },
         "pageOf": "Página {current} de {total}",
         "loading": "A carregar repetidores...",
         "noResults": "Nenhum resultado encontrado.",
@@ -343,6 +349,12 @@
         "statusGroupDeclared": "Declarado pelo responsável",
         "sortLabel": "Ordenar",
         "mapLabel": "Mapa",
+        "filters": "Filtros",
+        "filtersActive": "Filtros, {count, plural, =1 {1 ativo} other {# ativos}}",
+        "filtersApply": "{count, plural, =0 {Sem resultados} =1 {Ver 1 repetidor} other {Ver # repetidores}}",
+        "filtersClear": "Limpar",
+        "locationLabel": "Localização",
+        "favouritesOnly": "Apenas favoritos",
         "mapShow": "Mostrar mapa ao lado da tabela",
         "mapHide": "Ocultar o mapa",
         "sortFrequency": "Por frequência",
@@ -419,7 +431,9 @@
             "rxLabel": "Frequência de saída",
             "txLabel": "Frequência de entrada",
             "tone": "Tom",
-            "noTone": "Sem tom"
+            "noTone": "Sem tom",
+            "offsetLabel": "Desvio",
+            "links": "{count, plural, =1 {1 ligação} other {# ligações}}"
         },
         "row": {
             "open": "Abrir detalhes de {callsign}"

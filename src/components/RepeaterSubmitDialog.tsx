@@ -24,6 +24,9 @@ import * as React from 'react';
 
 interface RepeaterSubmitDialogProps {
   repeaters?: Repeater[];
+  /** "icon" (default) for toolbars; "button" is a labelled, full-height button. */
+  trigger?: 'icon' | 'button';
+  className?: string;
 }
 
 type RepeaterMode = 'FM' | 'DMR' | 'DSTAR' | 'C4FM' | 'TETRA' | 'Digipeater';
@@ -154,7 +157,11 @@ const MODE_OPTIONS: { value: RepeaterMode; label: string }[] = [
   { value: 'Digipeater', label: 'Digipeater' },
 ];
 
-export default function RepeaterSubmitDialog({ repeaters = [] }: RepeaterSubmitDialogProps) {
+export default function RepeaterSubmitDialog({
+  repeaters = [],
+  trigger = 'icon',
+  className,
+}: RepeaterSubmitDialogProps) {
   const t = useTranslations('repeaterSubmit');
   const [open, setOpen] = React.useState(false);
   const [activeTab, setActiveTab] = React.useState('basic');
@@ -464,14 +471,22 @@ export default function RepeaterSubmitDialog({ repeaters = [] }: RepeaterSubmitD
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
-        <Button
-          variant="outline"
-          size="icon-sm"
-          aria-label={t('button')}
-          title={t('button')}
-        >
-          <PenLine className="h-4 w-4" />
-        </Button>
+        {trigger === 'button' ? (
+          <Button variant="outline" className={className}>
+            <PenLine className="h-4 w-4" aria-hidden />
+            {t('button')}
+          </Button>
+        ) : (
+          <Button
+            variant="outline"
+            size="icon-sm"
+            className={className}
+            aria-label={t('button')}
+            title={t('button')}
+          >
+            <PenLine className="h-4 w-4" />
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="sm:max-w-[650px] h-[80vh] max-h-[700px] flex flex-col overflow-hidden">
         <DialogHeader className="flex-shrink-0">

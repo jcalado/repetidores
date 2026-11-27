@@ -92,7 +92,7 @@ export default function RepeaterFilterBar({
         className="flex flex-wrap items-center gap-2"
       >
         {search && (
-          <div className="relative min-w-[12rem] flex-1">
+          <div className="relative min-w-[10rem] flex-1">
             <Search
               aria-hidden
               className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
@@ -102,7 +102,7 @@ export default function RepeaterFilterBar({
               onChange={(event) => search.onChange(event.target.value)}
               placeholder={t("table.toolbar.search")}
               aria-label={t("table.toolbar.searchLabel")}
-              className="h-9 pl-8 pr-9"
+              className="h-11 pl-8 pr-11 text-base md:h-9 md:pr-9 md:text-sm"
             />
             {search.value !== "" && (
               <button
@@ -110,7 +110,7 @@ export default function RepeaterFilterBar({
                 onClick={() => search.onChange("")}
                 aria-label={t("table.toolbar.searchClear")}
                 title={t("table.toolbar.searchClear")}
-                className="absolute right-0 top-1/2 inline-flex size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azulejo-500 motion-reduce:transition-none"
+                className="absolute right-0 top-1/2 inline-flex size-11 md:size-9 -translate-y-1/2 items-center justify-center rounded-md text-muted-foreground transition-colors duration-150 ease-out hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-azulejo-500 motion-reduce:transition-none"
               >
                 <X className="size-4" aria-hidden />
               </button>
@@ -124,10 +124,11 @@ export default function RepeaterFilterBar({
           {leadingActions}
           {tableActions}
 
+          {/* Phones clear from the chip line's "Limpar tudo" or the Filtros sheet. */}
           <Button
             variant="outline"
             size="icon"
-            className="relative"
+            className="relative hidden md:inline-flex"
             onClick={onClearFilters}
             aria-label={t("filters.clear")}
             title={t("filters.clear")}

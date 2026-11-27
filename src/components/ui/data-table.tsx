@@ -22,6 +22,8 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   ChevronsUpDown,
   Columns3,
   Download,
@@ -278,6 +280,7 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>): React.ReactElement {
   const t = useTranslations()
   const advancedRowId = React.useId()
+  const rootRef = React.useRef<HTMLDivElement>(null)
 
   /* ------------------------------------------------------------- sorting */
 
@@ -1097,6 +1100,7 @@ export function DataTable<TData, TValue>({
           <Button
             variant="outline"
             size="default"
+            className="max-sm:size-11 max-sm:px-0"
             onClick={handleExportClick}
             aria-label={t("export.buttonCountLabel", { count: filteredCount })}
             title={t("export.buttonCountLabel", { count: filteredCount })}
@@ -1170,7 +1174,7 @@ export function DataTable<TData, TValue>({
   )
 
   return (
-    <div>
+    <div ref={rootRef} className="scroll-mt-24">
       {hideToolbar ? (
         // The shared RepeaterFilterBar is rendered by the caller above this table,
         // so only the controls that need the table instance stay here.
@@ -1491,9 +1495,58 @@ export function DataTable<TData, TValue>({
         </div>
       )}
 
+      {/* Phones: previous / position / next, 44px targets, no page-size picker.
+          Changing page brings the top of the list back into view, which on a
+          long card list is otherwise a long scroll away. */}
+      {pageCount > 0 && renderCardList && (
+        <nav
+          aria-label={t("table.pager.label")}
+          className={cn(
+            "mt-3 flex items-center justify-between gap-2 md:hidden",
+            isLoading && "pointer-events-none opacity-50"
+          )}
+          aria-hidden={isLoading}
+        >
+          <Button
+            variant="outline"
+            className="h-11 px-3"
+            disabled={!table.getCanPreviousPage()}
+            onClick={() => {
+              table.previousPage()
+              rootRef.current?.scrollIntoView({ block: "start" })
+            }}
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden />
+            {t("table.pager.previous")}
+          </Button>
+          <span className="text-sm tabular-nums text-muted-foreground" aria-live="polite">
+            {t("table.pageOf", {
+              current: table.getState().pagination.pageIndex + 1,
+              total: table.getPageCount(),
+            })}
+          </span>
+          <Button
+            variant="outline"
+            className="h-11 px-3"
+            disabled={!table.getCanNextPage()}
+            onClick={() => {
+              table.nextPage()
+              rootRef.current?.scrollIntoView({ block: "start" })
+            }}
+          >
+            {t("table.pager.next")}
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </Button>
+        </nav>
+      )}
+
       {pageCount > 0 && (
       <div
-        className={`mt-4 flex flex-wrap items-center justify-between gap-3${isLoading ? " pointer-events-none opacity-50" : ""}`}
+        className={cn(
+          "mt-4 flex-wrap items-center justify-between gap-3",
+          renderCardList ? "hidden md:flex" : "flex",
+          isLoading && "pointer-events-none opacity-50"
+        )}
         aria-hidden={isLoading}
       >
         <div className="flex items-center gap-2">
