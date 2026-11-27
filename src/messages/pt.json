@@ -339,6 +339,11 @@
             "statusLabel": "Estado",
         "statusGroupObserved": "Observado",
         "statusGroupDeclared": "Declarado pelo responsável",
+        "sortLabel": "Ordenar",
+        "sortFrequency": "Por frequência",
+        "sortDistance": "Por distância",
+        "sortNorthSouth": "Norte → Sul",
+        "sortSouthNorth": "Sul → Norte",
         "advancedHide": "Ocultar filtros por coluna",
             "columnFilterLabel": "Filtrar por {column}"
         },

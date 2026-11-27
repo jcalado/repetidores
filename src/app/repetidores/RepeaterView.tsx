@@ -452,6 +452,51 @@ export default function RepeaterView({ view }: Props) {
         </SelectContent>
       </Select>
 
+      {/* Geographic order. Latitude is a real (hidden) column, so this writes the
+          same sort state a header click would, and survives in the URL
+          (?sort=latitude&dir=desc). It also gives the card list below md a way to
+          sort at all, since cards have no headers. A header sort on another column
+          leaves the trigger on its field name rather than claiming a stale order. */}
+      {view === "table" && (
+        <Select
+          value={
+            sorting.length === 0
+              ? "default"
+              : sorting[0].id === "latitude"
+                ? sorting[0].desc
+                  ? "north-south"
+                  : "south-north"
+                : "column"
+          }
+          onValueChange={(value) => {
+            if (value === "north-south") setSorting([{ id: "latitude", desc: true }]);
+            else if (value === "south-north") setSorting([{ id: "latitude", desc: false }]);
+            else if (value === "default") setSorting([]);
+          }}
+        >
+          <SelectTrigger size="sm" className="w-[10rem]" aria-label={t("table.toolbar.sortLabel")}>
+            <span className="truncate">
+              {sorting.length === 0
+                ? t(userLocation ? "table.toolbar.sortDistance" : "table.toolbar.sortFrequency")
+                : sorting[0].id === "latitude"
+                  ? t(sorting[0].desc ? "table.toolbar.sortNorthSouth" : "table.toolbar.sortSouthNorth")
+                  : t("table.toolbar.sortLabel")}
+            </span>
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="default">
+              {t(userLocation ? "table.toolbar.sortDistance" : "table.toolbar.sortFrequency")}
+            </SelectItem>
+            <SelectItem value="north-south">{t("table.toolbar.sortNorthSouth")}</SelectItem>
+            <SelectItem value="south-north">{t("table.toolbar.sortSouthNorth")}</SelectItem>
+            {/* Present only so Radix has an item for the "column" value. */}
+            <SelectItem value="column" className="hidden">
+              {t("table.toolbar.sortLabel")}
+            </SelectItem>
+          </SelectContent>
+        </Select>
+      )}
+
       {locationControl}
 
       {/* Distance radius: harvested from the deleted RepeaterBrowser, reachable
