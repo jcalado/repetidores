@@ -722,7 +722,7 @@ const MapView = ({
                               {index === 0 ? tCard("rx") : `${tCard("rx")} ${index + 1}`}
                             </dt>
                             <dd className="font-mono tabular-nums">
-                              {pair.outputFrequency.toFixed(3)}
+                              {pair.outputFrequency.toFixed(4)}
                             </dd>
                           </div>
                           {pair.inputFrequency ? (
@@ -731,7 +731,7 @@ const MapView = ({
                                 {index === 0 ? tCard("tx") : `${tCard("tx")} ${index + 1}`}
                               </dt>
                               <dd className="font-mono tabular-nums">
-                                {pair.inputFrequency.toFixed(3)}
+                                {pair.inputFrequency.toFixed(4)}
                               </dd>
                             </div>
                           ) : null}

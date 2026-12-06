@@ -159,7 +159,7 @@ function generateOrganizationJsonLd(
         return {
           "@type": "Thing",
           name: repeater.callsign,
-          description: `Repetidor ${modesStr}${primary ? ` - ${primary.outputFrequency.toFixed(3)} MHz` : ""}`,
+          description: `Repetidor ${modesStr}${primary ? ` - ${primary.outputFrequency.toFixed(4)} MHz` : ""}`,
           ...(repeater.latitude &&
             repeater.longitude && {
               geo: {
@@ -383,7 +383,7 @@ async function AssociationContent({
                       const diff = primary.inputFrequency - primary.outputFrequency
                       if (Math.abs(diff) < 0.0001) return null
                       const sign = diff > 0 ? "+" : "-"
-                      const abs = Math.abs(diff).toFixed(3).replace(/0+$/, "").replace(/\.$/, "")
+                      const abs = Math.abs(diff).toFixed(4).replace(/0+$/, "").replace(/\.$/, "")
                       return `${sign}${abs}`
                     })()
 
@@ -416,7 +416,7 @@ async function AssociationContent({
                               )}
                               {primary && (
                                 <span className="whitespace-nowrap font-mono tabular-nums">
-                                  {primary.outputFrequency.toFixed(3)}
+                                  {primary.outputFrequency.toFixed(4)}
                                   <span className="text-muted-foreground/70"> MHz</span>
                                   {offset && (
                                     <span className="ml-1 text-muted-foreground/60">{offset}</span>

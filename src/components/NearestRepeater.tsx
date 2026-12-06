@@ -312,7 +312,7 @@ function NearestRow({
           <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-muted-foreground">
             {primary && (
               <span className="whitespace-nowrap font-mono tabular-nums">
-                {primary.outputFrequency.toFixed(3)}
+                {primary.outputFrequency.toFixed(4)}
                 <span className="text-muted-foreground/70"> MHz</span>
               </span>
             )}
