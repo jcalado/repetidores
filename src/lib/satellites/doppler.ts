@@ -155,10 +155,10 @@ export function formatShift(shiftHz: number): string {
  * Format a frequency in MHz for display
  *
  * @param freqMHz - Frequency in MHz
- * @param decimals - Number of decimal places (default 3)
- * @returns Formatted string like "145.803 MHz"
+ * @param decimals - Number of decimal places (default 4)
+ * @returns Formatted string like "145.8030 MHz"
  */
-export function formatFrequency(freqMHz: number, decimals = 3): string {
+export function formatFrequency(freqMHz: number, decimals = 4): string {
   return `${freqMHz.toFixed(decimals)} MHz`
 }
 

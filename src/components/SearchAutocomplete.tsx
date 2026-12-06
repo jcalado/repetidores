@@ -182,7 +182,7 @@ export default function SearchAutocomplete({
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground truncate">
-                            {primary ? `${primary.outputFrequency.toFixed(3)} MHz` : ''}
+                            {primary ? `${primary.outputFrequency.toFixed(4)} MHz` : ''}
                             {repeater.owner && ` · ${repeater.owner}`}
                           </p>
                         </>

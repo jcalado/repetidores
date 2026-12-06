@@ -394,7 +394,7 @@ export default function RepeaterPageClient({
                             </span>
                           )}
                           <span className="font-mono tabular-nums text-foreground">
-                            {pair.outputFrequency.toFixed(3)}
+                            {pair.outputFrequency.toFixed(4)}
                             <span className="text-muted-foreground/70"> MHz</span>
                           </span>
                           {d.sign && (
@@ -788,7 +788,7 @@ export default function RepeaterPageClient({
                           </div>
                           {nearbyPrimary && (
                             <div className="mt-0.5 font-mono text-[12.5px] tabular-nums text-muted-foreground">
-                              {nearbyPrimary.outputFrequency.toFixed(3)}
+                              {nearbyPrimary.outputFrequency.toFixed(4)}
                               <span className="text-muted-foreground/70"> MHz</span>
                             </div>
                           )}
@@ -863,12 +863,12 @@ function BandTile({
         className="flex size-14 shrink-0 items-center justify-center rounded-lg border border-border bg-muted"
         aria-label={
           typeof primaryMhz === "number"
-            ? `${primaryMhz.toFixed(3)} MHz`
+            ? `${primaryMhz.toFixed(4)} MHz`
             : "Repetidor"
         }
         title={
           typeof primaryMhz === "number"
-            ? `${primaryMhz.toFixed(3)} MHz`
+            ? `${primaryMhz.toFixed(4)} MHz`
             : undefined
         }
       >

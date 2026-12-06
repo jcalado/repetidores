@@ -84,7 +84,7 @@ export async function generateMetadata({ params }: { params: Promise<{ callsign:
 
     const primary = getPrimaryFrequency(repeater);
     const modesStr = repeater.modes?.map(m => m === 'DSTAR' ? 'D-STAR' : m).join('/') || 'FM';
-    const freqStr = primary ? `${primary.outputFrequency.toFixed(3)} MHz` : '';
+    const freqStr = primary ? `${primary.outputFrequency.toFixed(4)} MHz` : '';
     const toneStr = primary?.tone ? `${primary.tone} Hz` : '';
 
     const title = `${repeater.callsign} - Repetidor ${modesStr} ${freqStr}`;
@@ -139,7 +139,7 @@ function generateRepeaterJsonLd(repeater: Repeater) {
     "@context": "https://schema.org",
     "@type": "RadioBroadcastService",
     name: repeater.callsign,
-    description: `Repetidor ${modesStr} - ${primary ? `${primary.outputFrequency.toFixed(3)} MHz` : ''}`,
+    description: `Repetidor ${modesStr} - ${primary ? `${primary.outputFrequency.toFixed(4)} MHz` : ''}`,
     ...(primary && {
       broadcastFrequency: {
         "@type": "BroadcastFrequencySpecification",

@@ -323,14 +323,14 @@ export default function QNAFPortugalHamBands() {
                                     <div className="mb-1 text-xs text-azulejo-600 dark:text-azulejo-400">{seg.label}</div>
                                     <div className="relative h-12 rounded-xl bg-azulejo-100 dark:bg-azulejo-900/50 overflow-hidden">
                                         <div className="absolute inset-0">
-                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{seg.startMHz.toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
-                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{seg.endMHz.toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
+                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{seg.startMHz.toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
+                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{seg.endMHz.toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
                                         </div>
                                         {pOver.map((o, j) => {
                                             const left = percentPos(o.start, seg.startMHz, seg.endMHz);
                                             const width = percentPos(o.end, seg.startMHz, seg.endMHz) - left;
                                             return (
-                                                <div key={j} className={`absolute h-full rounded-lg border border-white/40 shadow-sm transition ${powerColor(o.label)}`} style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }} title={`${o.label} • ${o.start.toFixed(3)}–${o.end.toFixed(3)} MHz`}>
+                                                <div key={j} className={`absolute h-full rounded-lg border border-white/40 shadow-sm transition ${powerColor(o.label)}`} style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }} title={`${o.label} • ${o.start.toFixed(4)}–${o.end.toFixed(4)} MHz`}>
                                                     <div className="flex h-full items-center justify-center px-2">
                                                         <span className="text-[11px] font-medium text-white drop-shadow-sm truncate">{o.label}</span>
                                                     </div>
@@ -458,8 +458,8 @@ export default function QNAFPortugalHamBands() {
                                     {/* Visualization bar */}
                                     <div className="relative h-14 rounded-xl bg-azulejo-100 dark:bg-azulejo-900/50 overflow-hidden mb-4">
                                         <div className="absolute inset-0 pointer-events-none">
-                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{min.toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
-                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{max.toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
+                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{min.toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
+                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{max.toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
                                         </div>
                                         {band.segments.map((seg, idx) => {
                                             const segmentId = `${band.id}-${idx}`;
@@ -552,7 +552,7 @@ export default function QNAFPortugalHamBands() {
                                             <TableRow key={idx} className="hover:bg-azulejo-50 dark:hover:bg-azulejo-900/30">
                                                 <TableCell className="font-medium text-azulejo-900 dark:text-azulejo-100">{b.name}</TableCell>
                                                 <TableCell className="text-azulejo-700 dark:text-azulejo-300">{b.rangeLabel}</TableCell>
-                                                <TableCell className="font-mono text-sm text-azulejo-500 dark:text-azulejo-400">{b.startMHz !== undefined && b.endMHz !== undefined ? `${b.startMHz.toLocaleString("pt-PT", { maximumFractionDigits: 3 })}–${b.endMHz.toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz` : "—"}</TableCell>
+                                                <TableCell className="font-mono text-sm text-azulejo-500 dark:text-azulejo-400">{b.startMHz !== undefined && b.endMHz !== undefined ? `${b.startMHz.toLocaleString("pt-PT", { maximumFractionDigits: 4 })}–${b.endMHz.toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz` : "—"}</TableCell>
                                             </TableRow>
                                         ))}
                                         {filteredNamed.length === 0 && (
@@ -585,14 +585,14 @@ export default function QNAFPortugalHamBands() {
                                     </div>
                                     <div className="relative h-12 rounded-xl bg-azulejo-100 dark:bg-azulejo-900/50 overflow-hidden">
                                         <div className="absolute inset-0">
-                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{toMHz(min).toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
-                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{toMHz(max).toLocaleString("pt-PT", { maximumFractionDigits: 3 })} MHz</div>
+                                            <div className="absolute left-2 top-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{toMHz(min).toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
+                                            <div className="absolute right-2 bottom-1 text-[10px] font-mono text-azulejo-500 dark:text-azulejo-400">{toMHz(max).toLocaleString("pt-PT", { maximumFractionDigits: 4 })} MHz</div>
                                         </div>
                                         {band.segments.map((s, idx) => {
                                             const left = percentPos(s.fromKHz, min, max);
                                             const width = percentPos(s.toKHz, min, max) - left;
                                             return (
-                                                <div key={idx} className={`absolute h-full rounded-lg border border-white/40 shadow-sm transition ${modeColor(s.mode)}`} style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }} title={`${(s.fromKHz / 1000).toFixed(3)}–${(s.toKHz / 1000).toFixed(3)} MHz • ${s.mode}${s.maxBWHz ? ` • ≤${s.maxBWHz} Hz` : ""}${s.notes && s.notes.length ? ` • ${s.notes.join("; ")}` : ""}`}></div>
+                                                <div key={idx} className={`absolute h-full rounded-lg border border-white/40 shadow-sm transition ${modeColor(s.mode)}`} style={{ left: `${left}%`, width: `${Math.max(width, 0.5)}%` }} title={`${(s.fromKHz / 1000).toFixed(4)}–${(s.toKHz / 1000).toFixed(4)} MHz • ${s.mode}${s.maxBWHz ? ` • ≤${s.maxBWHz} Hz` : ""}${s.notes && s.notes.length ? ` • ${s.notes.join("; ")}` : ""}`}></div>
                                             );
                                         })}
                                     </div>

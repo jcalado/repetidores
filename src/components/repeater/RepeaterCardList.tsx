@@ -228,7 +228,7 @@ export function RepeaterCard({
           <p className="flex min-h-6 items-center justify-end">
             <span className="font-mono text-base font-medium tabular-nums">
               <span className="sr-only">{t("rxLabel")} </span>
-              {primary.outputFrequency.toFixed(3)}
+              {primary.outputFrequency.toFixed(4)}
               <span className="sr-only"> MHz</span>
             </span>
           </p>
@@ -261,8 +261,8 @@ export function RepeaterCard({
                   {extras
                     .map((p) =>
                       tf("pair", {
-                        output: p.outputFrequency.toFixed(3),
-                        input: p.inputFrequency.toFixed(3),
+                        output: p.outputFrequency.toFixed(4),
+                        input: p.inputFrequency.toFixed(4),
                       }),
                     )
                     .join(", ")}

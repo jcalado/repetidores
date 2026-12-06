@@ -130,7 +130,8 @@ export function getTransmittersByNoradId(transmitters: SatNOGSTransmitter[], nor
 export function formatFrequency(freq: number | null): string | null {
   if (freq === null) return null;
   const mhz = freq / 1000000;
-  return `${mhz.toFixed(3)} MHz`;
+  const formatted = mhz.toFixed(6).replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, ".000");
+  return `${formatted} MHz`;
 }
 
 /**
