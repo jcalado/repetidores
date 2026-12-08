@@ -393,6 +393,7 @@ export function DataTable<TData, TValue>({
 
   const [showExportModal, setShowExportModal] = React.useState(false)
   const [exportFormat, setExportFormat] = React.useState<"chirp" | "anytone">("chirp")
+  const [exportNaming, setExportNaming] = React.useState<ExportNaming>("callsign")
 
   const table = useReactTable({
     data,
@@ -666,7 +667,6 @@ export function DataTable<TData, TValue>({
     let location = 0
     rows.forEach((row) => {
       const item = row as Record<string, unknown>
-      const name = item?.callsign as string ?? ""
       const modes = item?.modes as string[] | undefined
       const comment = (item?.qthLocator as string) || (item?.owner as string) || ""
       exportFrequencyPairs(item).forEach((pair, pairIdx) => {
@@ -676,7 +676,7 @@ export function DataTable<TData, TValue>({
         const mode = chirpMode(modes)
         const fields = [
           String(++location),
-          channelName(name, pairIdx),
+          channelName(exportBaseName(item, pair, exportNaming), pairIdx),
           fmtFreq(rx),
           getDuplex(rx, tx),
           fmtOffset(rx, tx),
@@ -804,7 +804,6 @@ export function DataTable<TData, TValue>({
     let channelNo = 0
     rows.forEach((row) => {
       const item = row as Record<string, unknown>
-      const name = item?.callsign as string ?? ""
       const modes = item?.modes as string[] | undefined
 
       // Determine if this is a digital channel
@@ -817,7 +816,7 @@ export function DataTable<TData, TValue>({
 
         const fields = [
           String(++channelNo),                          // No.
-          channelName(name, pairIdx, 16),               // Channel Name
+          channelName(exportBaseName(item, pair, exportNaming), pairIdx, 16), // Channel Name
           fmtFreqAnytone(rx),                          // Receive Frequency
           fmtFreqAnytone(tx),                          // Transmit Frequency
           isDigital ? "D-Digital" : "A-Analog",        // Channel Type
@@ -1665,6 +1664,22 @@ export function DataTable<TData, TValue>({
                 </SelectItem>
               </SelectContent>
             </Select>
+            <label className="text-sm font-medium mt-4 mb-2 block">
+              {t("export.namingLabel")}
+            </label>
+            <Select value={exportNaming} onValueChange={(value: ExportNaming) => setExportNaming(value)}>
+              <SelectTrigger className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="callsign">{t("export.namingCallsign")}</SelectItem>
+                <SelectItem value="name">{t("export.namingName")}</SelectItem>
+                <SelectItem value="prefixed">{t("export.namingPrefixed")}</SelectItem>
+              </SelectContent>
+            </Select>
+            {exportNaming !== "callsign" && (
+              <p className="mt-2 text-xs text-muted-foreground">{t("export.namingHint")}</p>
+            )}
           </div>
           <AlertDialogFooter>
             <AlertDialogCancel>{t("export.cancelButton")}</AlertDialogCancel>
@@ -1708,6 +1723,38 @@ function exportFrequencyPairs(item: Record<string, unknown>): ExportPair[] {
     return reordered
   }
   return frequencies
+}
+
+/** What the exported channel is called: the callsign, the repeater's optional
+ *  name, or that name behind a one-letter prefix. */
+type ExportNaming = "callsign" | "name" | "prefixed"
+
+/**
+ * Base channel name for one frequency pair. A repeater without a name always
+ * falls back to its callsign, so no channel is left blank. Names are folded to
+ * plain ASCII because radio displays cannot show accents. The prefix is derived,
+ * never stored: "E" for an EchoLink repeater, otherwise "V" (2 m) or "U" (70 cm)
+ * from the pair's own output frequency; other bands get no prefix.
+ */
+function exportBaseName(
+  item: Record<string, unknown>,
+  pair: ExportPair,
+  naming: ExportNaming
+): string {
+  const callsign = (item?.callsign as string) ?? ""
+  const rawName = typeof item?.name === "string" ? item.name.trim() : ""
+  if (naming === "callsign" || !rawName) return callsign
+
+  const name = rawName.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+  if (naming === "name") return name
+
+  const modes = (item?.modes as string[] | undefined) ?? []
+  const mhz = pair.outputFrequency
+  let prefix = ""
+  if (modes.some((m) => m.toUpperCase() === "ECHOLINK")) prefix = "E"
+  else if (typeof mhz === "number" && mhz >= 144 && mhz <= 148) prefix = "V"
+  else if (typeof mhz === "number" && mhz >= 430 && mhz <= 440) prefix = "U"
+  return prefix ? `${prefix} ${name}` : name
 }
 
 /**
