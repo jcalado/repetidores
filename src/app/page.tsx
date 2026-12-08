@@ -1,3 +1,4 @@
+import { formatMhz } from '@/lib/format-mhz'
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import Image from 'next/image'
@@ -377,7 +378,7 @@ function RepeatersCard({ repeaters, t }: { repeaters: Repeater[]; t: T }) {
                                     <div className="flex items-baseline gap-3 font-mono text-sm tabular-nums">
                                         {typeof freq === 'number' && (
                                             <span className="text-foreground">
-                                                {freq.toFixed(freq >= 100 ? 3 : 4)}
+                                                {formatMhz(freq)}
                                             </span>
                                         )}
                                         {verified && (

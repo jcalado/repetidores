@@ -1,3 +1,4 @@
+import { formatMhz } from "@/lib/format-mhz"
 import { Suspense } from "react"
 import { notFound } from "next/navigation"
 import Link from "next/link"
@@ -159,7 +160,7 @@ function generateOrganizationJsonLd(
         return {
           "@type": "Thing",
           name: repeater.callsign,
-          description: `Repetidor ${modesStr}${primary ? ` - ${primary.outputFrequency.toFixed(3)} MHz` : ""}`,
+          description: `Repetidor ${modesStr}${primary ? ` - ${formatMhz(primary.outputFrequency)} MHz` : ""}`,
           ...(repeater.latitude &&
             repeater.longitude && {
               geo: {
@@ -416,7 +417,7 @@ async function AssociationContent({
                               )}
                               {primary && (
                                 <span className="whitespace-nowrap font-mono tabular-nums">
-                                  {primary.outputFrequency.toFixed(3)}
+                                  {formatMhz(primary.outputFrequency)}
                                   <span className="text-muted-foreground/70"> MHz</span>
                                   {offset && (
                                     <span className="ml-1 text-muted-foreground/60">{offset}</span>

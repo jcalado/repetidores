@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMhz } from '@/lib/format-mhz';
 import * as React from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
@@ -312,7 +313,7 @@ function NearestRow({
           <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2 text-[12.5px] text-muted-foreground">
             {primary && (
               <span className="whitespace-nowrap font-mono tabular-nums">
-                {primary.outputFrequency.toFixed(3)}
+                {formatMhz(primary.outputFrequency)}
                 <span className="text-muted-foreground/70"> MHz</span>
               </span>
             )}

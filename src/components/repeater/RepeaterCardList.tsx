@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMhz } from "@/lib/format-mhz";
 import * as React from "react";
 import { useTranslations } from "next-intl";
 
@@ -228,7 +229,7 @@ export function RepeaterCard({
           <p className="flex min-h-6 items-center justify-end">
             <span className="font-mono text-base font-medium tabular-nums">
               <span className="sr-only">{t("rxLabel")} </span>
-              {primary.outputFrequency.toFixed(3)}
+              {formatMhz(primary.outputFrequency)}
               <span className="sr-only"> MHz</span>
             </span>
           </p>
@@ -261,8 +262,8 @@ export function RepeaterCard({
                   {extras
                     .map((p) =>
                       tf("pair", {
-                        output: p.outputFrequency.toFixed(3),
-                        input: p.inputFrequency.toFixed(3),
+                        output: formatMhz(p.outputFrequency),
+                        input: formatMhz(p.inputFrequency),
                       }),
                     )
                     .join(", ")}

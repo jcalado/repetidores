@@ -1,3 +1,5 @@
+import { formatMhz } from './format-mhz'
+
 /**
  * Registry of the public, read-only API endpoints documented at /api.
  *
@@ -180,7 +182,7 @@ export function buildReadout(repeaterList: any, associations: any[] | null): Rea
   return {
     callsign: doc.callsign,
     place: association?.abbreviation ?? '',
-    frequency: pair.outputFrequency.toFixed(3),
+    frequency: formatMhz(pair.outputFrequency),
     rows,
   }
 }

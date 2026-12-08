@@ -18,6 +18,7 @@
 
 import type { RepeaterV2 as Repeater } from "@/types/repeater"
 import { calculateDistance } from "@/lib/geolocation"
+import { formatMhz } from "@/lib/format-mhz"
 import { isFavorite } from "@/lib/favorites"
 import { matchesLinks } from "@/lib/links"
 import type { MergedStatusFilterValue } from "@/components/repeater/RepeaterCells"
@@ -61,7 +62,10 @@ function pairsOf(repeater: Repeater) {
 
 function numberMatches(value: number | undefined | null, query: string, decimals: number): boolean {
   if (typeof value !== "number" || !Number.isFinite(value) || value === 0) return false
-  return value.toFixed(decimals).includes(query) || String(value).includes(query)
+  // Frequencies (3 decimals) go through formatMhz so a 12.5 kHz channel is matched
+  // by its true digits, not by a rounded string.
+  const shown = decimals === 3 ? formatMhz(value) : value.toFixed(decimals)
+  return shown.includes(query) || String(value).includes(query)
 }
 
 export function getBandFromFrequency(mhz: number): string {

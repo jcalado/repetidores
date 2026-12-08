@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMhz } from "@/lib/format-mhz";
 import "leaflet/dist/leaflet.css";
 import { MapContainer, TileLayer, Marker, Popup, useMap, Circle, CircleMarker, Tooltip as LeafletTooltip } from 'react-leaflet';
 import MarkerClusterGroup from 'react-leaflet-cluster';
@@ -725,7 +726,7 @@ const MapView = ({
                               {index === 0 ? tCard("rx") : `${tCard("rx")} ${index + 1}`}
                             </dt>
                             <dd className="font-mono tabular-nums">
-                              {pair.outputFrequency.toFixed(3)}
+                              {formatMhz(pair.outputFrequency)}
                             </dd>
                           </div>
                           {pair.inputFrequency ? (
@@ -734,7 +735,7 @@ const MapView = ({
                                 {index === 0 ? tCard("tx") : `${tCard("tx")} ${index + 1}`}
                               </dt>
                               <dd className="font-mono tabular-nums">
-                                {pair.inputFrequency.toFixed(3)}
+                                {formatMhz(pair.inputFrequency)}
                               </dd>
                             </div>
                           ) : null}

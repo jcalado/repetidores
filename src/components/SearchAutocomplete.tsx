@@ -1,5 +1,6 @@
 'use client';
 
+import { formatMhz } from '@/lib/format-mhz';
 import { Repeater } from '@/app/columns';
 import { getPrimaryFrequency } from '@/types/repeater-helpers';
 import { cn } from '@/lib/utils';
@@ -188,7 +189,7 @@ export default function SearchAutocomplete({
                             </span>
                           </div>
                           <p className="text-xs text-muted-foreground truncate">
-                            {primary ? `${primary.outputFrequency.toFixed(3)} MHz` : ''}
+                            {primary ? `${formatMhz(primary.outputFrequency)} MHz` : ''}
                             {repeater.owner && ` · ${repeater.owner}`}
                           </p>
                         </>

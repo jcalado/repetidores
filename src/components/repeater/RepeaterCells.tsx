@@ -1,5 +1,6 @@
 "use client";
 
+import { formatMhz } from "@/lib/format-mhz";
 import * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -489,18 +490,18 @@ export function getPrimaryPair(r: Repeater): FrequencyPair | null {
 }
 
 function fmtMHz(n: number): string {
-  return Number.isFinite(n) ? n.toFixed(3) : "";
+  return formatMhz(n);
 }
 
 /** Input minus output, in MHz, rounded to the kHz so float noise cannot turn a
  *  simplex pair into "+0.000000001". */
 export function getOffsetMHz(pair: FrequencyPair): number {
-  return Math.round((pair.inputFrequency - pair.outputFrequency) * 1000) / 1000;
+  return Math.round((pair.inputFrequency - pair.outputFrequency) * 10000) / 10000;
 }
 
 /** "−0.6", "+7.6", "−1.6". Typographic minus; trailing zeros dropped. */
 export function fmtOffset(mhz: number): string {
-  const abs = Math.abs(mhz).toFixed(3).replace(/0+$/, "").replace(/\.$/, "");
+  const abs = Math.abs(mhz).toFixed(4).replace(/0+$/, "").replace(/\.$/, "");
   return `${mhz < 0 ? "−" : "+"}${abs}`;
 }
 
