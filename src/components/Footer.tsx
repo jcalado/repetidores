@@ -140,6 +140,12 @@ export default function Footer({ className }: FooterProps) {
               {t('about')}
             </Link>
             <Link
+              href="/api"
+              className="text-sm text-muted-foreground hover:text-azulejo-600 dark:hover:text-azulejo-400 transition-colors"
+            >
+              {t('api')}
+            </Link>
+            <Link
               href="https://github.com/jcalado/repetidores"
               target="_blank"
               rel="noopener noreferrer"
