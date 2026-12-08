@@ -80,12 +80,13 @@ function primaryPair(repeater: Repeater) {
 
 /* ---------------------------------------------------------- predicates */
 
-/** Toolbar search: callsign, ANY frequency pair, or QTH locator. */
+/** Toolbar search: callsign, name, ANY frequency pair, or QTH locator. */
 export function matchesSearch(repeater: Repeater, query: string): boolean {
   const q = query.trim().toLowerCase()
   if (!q) return true
 
   if (String(repeater.callsign ?? "").toLowerCase().includes(q)) return true
+  if (String(repeater.name ?? "").toLowerCase().includes(q)) return true
   if (String(repeater.qthLocator ?? "").toLowerCase().includes(q)) return true
 
   for (const pair of pairsOf(repeater)) {

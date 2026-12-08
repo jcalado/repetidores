@@ -36,6 +36,9 @@ export function RepeaterHeader({ repeater: r }: RepeaterHeaderProps) {
               {r.callsign}
             </h3>
           </div>
+          {r.name && (
+            <p className="mb-2 text-sm text-muted-foreground truncate">{r.name}</p>
+          )}
 
           {/* Badges */}
           <div className="flex flex-wrap items-center gap-1.5">

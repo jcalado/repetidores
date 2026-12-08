@@ -237,6 +237,9 @@ export default function RepeaterPageClient({
                 <h1 className="font-mono text-lg font-semibold tracking-tight text-foreground">
                   {r.callsign}
                 </h1>
+                {r.name && (
+                  <span className="text-sm text-muted-foreground">{r.name}</span>
+                )}
                 {status && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
                     <span

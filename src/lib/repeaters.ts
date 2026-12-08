@@ -431,6 +431,7 @@ function normalizeRepeater(doc: Record<string, unknown>): Repeater {
   return {
     id: doc.id as string | number | undefined,
     callsign: toStringOrEmpty(doc.callsign),
+    name: toOptionalString(doc.name),
     nodeType,
     frequencies,
     modes,

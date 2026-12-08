@@ -36,6 +36,7 @@ const schemas = {
     properties: {
       id: { type: 'integer' },
       callsign: { type: 'string', examples: ['CQ0VLO'] },
+      name: { type: ['string', 'null'], description: 'Nome opcional do repetidor' },
       status: { type: 'string', examples: ['active'] },
       nodeType: { type: 'string', examples: ['repeater', 'simplex'] },
       modes: { type: 'array', items: { type: 'string' }, examples: [['FM', 'DMR']] },

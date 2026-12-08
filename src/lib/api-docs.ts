@@ -198,6 +198,7 @@ export const repeaterFilters: { goal: string; query: string }[] = [
 
 export const repeaterFields: ApiParam[] = [
   { name: 'callsign', type: 'texto', description: 'Indicativo, único. Exemplo: `CQ0VLO`.' },
+  { name: 'name', type: 'texto', description: 'Nome opcional do repetidor, por exemplo o local. Pode ser `null`.' },
   { name: 'status', type: 'texto', description: 'Estado declarado pelo responsável, por exemplo `active`.' },
   { name: 'nodeType', type: 'texto', description: '`repeater`, `simplex` e outros tipos de nó.' },
   { name: 'modes', type: 'lista', description: 'Modos suportados: `FM`, `DMR`, `D-STAR`, `C4FM`, `EchoLink`…' },

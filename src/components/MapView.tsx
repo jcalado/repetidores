@@ -701,6 +701,9 @@ const MapView = ({
                       />
                       <FavoriteButton callsign={repeater.callsign} />
                     </div>
+                    {repeater.name && (
+                      <p className="text-xs text-muted-foreground">{repeater.name}</p>
+                    )}
 
                     {/* The same status cell the table and the cards use, with its
                         source and timestamp: PRODUCT.md wants staleness visible

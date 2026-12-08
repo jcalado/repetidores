@@ -157,6 +157,9 @@ export interface RepeaterV2 {
   /** Type of node */
   nodeType: NodeType;
 
+  /** Optional friendly name shown next to the callsign */
+  name?: string;
+
   // === Frequencies ===
   /** Frequency pairs (supports multiple for multi-band repeaters) */
   frequencies: FrequencyPair[];

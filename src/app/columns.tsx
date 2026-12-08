@@ -177,6 +177,15 @@ export function useColumns(options: UseColumnsOptions = {}): ColumnDef<Repeater>
         matchesCallsign(row.original as Repeater, String(value ?? "")),
     },
     {
+      id: "name",
+      accessorKey: "name",
+      header: t("name"),
+      cell: ({ getValue }) => (
+        <span className="block max-w-[14rem] truncate">{String(getValue() ?? "")}</span>
+      ),
+      enableColumnFilter: false,
+    },
+    {
       id: "band",
       header: t("band"),
       accessorFn: (row) => {

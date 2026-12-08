@@ -309,6 +309,7 @@
             "status": "Estado",
             "distance": "Distância",
             "callsign": "Indicativo",
+            "name": "Nome",
             "band": "Banda",
             "outputFrequency": "Freq. saída",
             "offset": "Desvio",

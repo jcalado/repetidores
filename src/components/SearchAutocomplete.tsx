@@ -46,6 +46,7 @@ export default function SearchAutocomplete({
       .filter(
         (r) =>
           r.callsign.toLowerCase().includes(query) ||
+          r.name?.toLowerCase().includes(query) ||
           r.owner?.toLowerCase().includes(query) ||
           r.qthLocator?.toLowerCase().includes(query)
       )
@@ -172,6 +173,11 @@ export default function SearchAutocomplete({
                         <>
                           <div className="flex items-center gap-2">
                             <span className="font-medium">{repeater.callsign}</span>
+                            {repeater.name && (
+                              <span className="truncate text-xs text-muted-foreground">
+                                {repeater.name}
+                              </span>
+                            )}
                             {primary && (
                               <span className="text-xs text-muted-foreground">
                                 {getBandFromFrequency(primary.outputFrequency)}

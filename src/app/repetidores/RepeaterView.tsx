@@ -82,7 +82,7 @@ type Props = {
 
 const SIDE_MAP_QUERY = "(min-width: 1280px)";
 const SIDE_MAP_KEY = "repetidores_side_map";
-const SIDE_MAP_HIDDEN_COLUMNS = ["band", "qthLocator"];
+const SIDE_MAP_HIDDEN_COLUMNS = ["band", "name", "qthLocator"];
 /** Mainland Portugal: the panel is too narrow to frame the islands usefully too. */
 const MAINLAND_BOUNDS: [[number, number], [number, number]] = [
   [36.95, -9.55],

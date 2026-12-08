@@ -116,7 +116,7 @@ function filterRepeaters(repeaters: Repeater[], q: string): Repeater[] {
     const hits: Repeater[] = []
     for (const rep of repeaters) {
         const haystack = normalize(
-            `${rep.callsign} ${rep.qthLocator ?? ''} ${rep.owner ?? ''}`
+            `${rep.callsign} ${rep.name ?? ''} ${rep.qthLocator ?? ''} ${rep.owner ?? ''}`
         )
         if (haystack.includes(q)) {
             hits.push(rep)
@@ -461,7 +461,7 @@ function RepeaterRow({
     onHover: () => void
 }) {
     const freq = primaryFrequency(rep)
-    const subtitle = [rep.qthLocator, rep.owner].filter(Boolean).join(' · ')
+    const subtitle = [rep.name, rep.qthLocator, rep.owner].filter(Boolean).join(' · ')
     return (
         <button
             type="button"
