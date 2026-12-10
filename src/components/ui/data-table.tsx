@@ -75,6 +75,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { buildIcomCsv, type IcomChannel } from "@/lib/icom-csv"
 import { cn } from "@/lib/utils"
 import { useTranslations } from "next-intl"
 
@@ -392,7 +393,7 @@ export function DataTable<TData, TValue>({
   }
 
   const [showExportModal, setShowExportModal] = React.useState(false)
-  const [exportFormat, setExportFormat] = React.useState<"chirp" | "anytone">("chirp")
+  const [exportFormat, setExportFormat] = React.useState<ExportFormat>("chirp")
   const [exportNaming, setExportNaming] = React.useState<ExportNaming>("callsign")
 
   const table = useReactTable({
@@ -893,6 +894,46 @@ export function DataTable<TData, TValue>({
     URL.revokeObjectURL(url)
 
     // Close the modal after export
+    setShowExportModal(false)
+  }
+
+  /**
+   * Exports the filtered rows to an Icom memory-channel CSV (ID-5100 layout).
+   *
+   * One channel per FREQUENCY PAIR (primary first), named like the other formats
+   * and capped at the radio's 16 characters. Only FM and D-STAR repeaters are
+   * written: the radios cannot work anything else.
+   */
+  const handleIcomExport = () => {
+    const rows = table.getFilteredRowModel().rows.map((r) => r.original as TData)
+    const channels: IcomChannel[] = []
+    rows.forEach((row) => {
+      const item = row as Record<string, unknown>
+      const dstar = item?.dstar as { module?: string; gateway?: string } | undefined
+      exportFrequencyPairs(item).forEach((pair, pairIdx) => {
+        channels.push({
+          name: channelName(exportBaseName(item, pair, exportNaming), pairIdx, 16),
+          callsign: (item?.callsign as string) ?? "",
+          modes: item?.modes as string[] | undefined,
+          outputFrequency: pair.outputFrequency,
+          inputFrequency: pair.inputFrequency,
+          tone: pair.tone,
+          dstarModule: dstar?.module,
+          dstarGateway: dstar?.gateway,
+        })
+      })
+    })
+
+    const blob = new Blob([buildIcomCsv(channels).csv], { type: "text/csv;charset=utf-8;" })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "repetidores-icom.csv"
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+
     setShowExportModal(false)
   }
 
@@ -1651,7 +1692,7 @@ export function DataTable<TData, TValue>({
             <label className="text-sm font-medium mb-2 block">
               {t("export.formatLabel")}
             </label>
-            <Select value={exportFormat} onValueChange={(value: "chirp" | "anytone") => setExportFormat(value)}>
+            <Select value={exportFormat} onValueChange={(value: ExportFormat) => setExportFormat(value)}>
               <SelectTrigger className="w-full">
                 <SelectValue />
               </SelectTrigger>
@@ -1662,8 +1703,14 @@ export function DataTable<TData, TValue>({
                 <SelectItem value="anytone">
                   {t("export.formatAnytone")}
                 </SelectItem>
+                <SelectItem value="icom">
+                  {t("export.formatIcom")}
+                </SelectItem>
               </SelectContent>
             </Select>
+            {exportFormat === "icom" && (
+              <p className="mt-2 text-xs text-muted-foreground">{t("export.icomHint")}</p>
+            )}
             <label className="text-sm font-medium mt-4 mb-2 block">
               {t("export.namingLabel")}
             </label>
@@ -1686,6 +1733,8 @@ export function DataTable<TData, TValue>({
             <AlertDialogAction onClick={() => {
               if (exportFormat === "anytone") {
                 handleAnytoneExport()
+              } else if (exportFormat === "icom") {
+                handleIcomExport()
               } else {
                 handleChirpExport()
               }
@@ -1700,6 +1749,8 @@ export function DataTable<TData, TValue>({
 }
 
 /* -------------------------------------------------------------- export helpers */
+
+type ExportFormat = "chirp" | "anytone" | "icom"
 
 type ExportPair = {
   outputFrequency?: number

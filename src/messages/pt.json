@@ -866,6 +866,8 @@
         "formatLabel": "Formato de exportação",
         "formatChirp": "CHIRP",
         "formatAnytone": "Anytone",
+        "formatIcom": "Icom (CS-5100 / ID-5100)",
+        "icomHint": "Só são exportados repetidores FM e D-STAR, os modos que estes rádios suportam.",
         "namingLabel": "Nome do canal",
         "namingCallsign": "Indicativo",
         "namingName": "Nome do repetidor",
